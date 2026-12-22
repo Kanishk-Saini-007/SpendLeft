@@ -45,6 +45,7 @@ form.add{background:var(--card);border:1px solid var(--line);border-radius:12px;
 form.add input{background:var(--bg2);border:1px solid var(--line);border-radius:7px;color:var(--ink);padding:9px 10px;font:14px system-ui,sans-serif}
 form.add input.amt{width:110px}
 form.add input.note{flex:1;min-width:140px}
+.add input.date{width:150px;color-scheme:dark}
 button{font:700 13px system-ui,sans-serif;cursor:pointer;border-radius:8px;padding:9px 16px;border:1px solid var(--acc);background:var(--acc);color:#062b14}
 button.ghost{background:none;border-color:var(--line);color:var(--mut)}
 button.ghost:hover{color:var(--ink);border-color:var(--mut)}
@@ -90,6 +91,7 @@ footer{color:var(--mut);font-size:13px;margin-top:24px;padding-top:14px;border-t
 <form class="add" id="addForm">
   <input class="amt" id="amt" type="number" min="1" step="1" placeholder="Rs" required>
   <input class="note" id="note" placeholder="What was it? (e.g. canteen, auto, chai)">
+  <input class="date" id="date" type="date" aria-label="Date of the expense">
   <button type="submit">Log expense</button>
 </form>
 
@@ -165,9 +167,11 @@ function render(){
 $('#addForm').onsubmit=e=>{
   e.preventDefault();
   const amt=parseFloat($('#amt').value);
+  const d=$('#date').value||today();
   if(!(amt>0))return;
-  state.expenses.push({d:today(),amt,note:$('#note').value.trim()});
-  $('#amt').value='';$('#note').value='';
+  if(d>today()){alert('That day has not happened yet. Pick today or an earlier day.');return;}
+  state.expenses.push({d,amt,note:$('#note').value.trim()});
+  $('#amt').value='';$('#note').value='';$('#date').value=today();
   save();render();
 };
 document.addEventListener('click',e=>{
@@ -180,6 +184,7 @@ $('#saveSetup').onclick=()=>{
   save();render();
 };
 $('#allow').value=state.allow||'';$('#renewDay').value=state.renewDay||1;
+$('#date').value=today();$('#date').max=today();
 $('#sampleBtn').onclick=()=>{
   if(state.expenses.length&&!confirm('Replace your current expenses with a sample month?'))return;
   const c=cycle(),t=today();
